@@ -18,9 +18,12 @@ staticfiles/
 temp/*/
 !temp/.gitkeep
 
-# Modèles IA (trop volumineux pour git — à placer localement)
+# Modèles IA hors des 3 poids publiés
 models_weights/*
 !models_weights/.gitkeep
+!models_weights/final_model2.keras
+!models_weights/swin_small_best_weights.pth
+!models_weights/best_unet_model.pth
 
 # OS / IDE
 .DS_Store
