@@ -1,0 +1,4 @@
+# Placez vos modèles ici :
+# - détection : TensorFlow/Keras (.h5, .keras, SavedModel)
+# - classification : PyTorch Swin Small (.pth)
+# - segmentation : PyTorch (.pt, .pth, .ckpt)

@@ -1,9 +1,5 @@
 # Brain Tumor Diagnosis System
 
-Stage au Centre Hospitalier Universitaire Hassan II (Fès), juillet 2026.
-
-Les notebooks d'entraînement sont dans `training/resnet` (ResNet50, détection) et `training/swin` (Swin Transformer Small). La segmentation U-Net 2D est dans `core/services/segmenter.py`.
-
 Système web Django de détection, classification et segmentation de tumeurs cérébrales à partir d'IRM 2D, basé sur l'apprentissage profond.
 
 ## Fonctionnalités
