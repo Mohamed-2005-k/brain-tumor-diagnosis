@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Brain Tumor Diagnosis{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<script>try{if(localStorage.getItem('darkMode')==='true'){document.body.classList.add('dark-mode');}}catch(e){}</script>
+    <header class="site-header">
+        <div class="container">
+            <div class="header-content">
+                <a href="{% url 'dashboard' %}" class="logo-link">
+                    <div class="logo"><i class="fas fa-brain"></i></div>
+                </a>
+                <div>
+                    <h1>Brain Tumor Diagnosis System</h1>
+                    <p class="subtitle">Diagnostic automatique de tumeurs cérébrales par IRM 2D et Deep Learning</p>
+                </div>
+            </div>
+            <nav class="nav-links">
+                {% with url_name=request.resolver_match.url_name %}
+                    <a href="{% url 'dashboard' %}" class="nav-link {% if url_name == 'dashboard' %}active{% endif %}">
+                        <i class="fas fa-th-large"></i> Tableau de bord
+                    </a>
+                    <a href="{% url 'settings' %}" class="nav-link {% if url_name == 'settings' %}active{% endif %}">
+                        <i class="fas fa-cog"></i> Paramètres
+                    </a>
+                {% endwith %}
+            </nav>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="container messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {% if message.tags == 'success' %}<i class="fas fa-check-circle"></i>
+            {% elif message.tags == 'error' %}<i class="fas fa-exclamation-circle"></i>
+            {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="{% block main_class %}container{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; 2026 Brain Tumor Diagnosis System — Usage recherche uniquement</p>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+    <script src="/static/js/theme.js"></script>
+</body>
+</html>

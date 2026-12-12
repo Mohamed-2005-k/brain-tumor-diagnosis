@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Paramètres — Brain Tumor Diagnosis{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h2><i class="fas fa-cog"></i> Paramètres</h2>
+    <p class="section-desc">Apparence et configuration des modèles IA.</p>
+
+    <div class="settings-group">
+        <h3><i class="fas fa-moon"></i> Apparence</h3>
+        <div class="appearance-row">
+            <div class="appearance-info">
+                <label for="darkModeToggle" class="appearance-label">Mode sombre</label>
+                <p class="setting-desc">Réduit la fatigue visuelle en environnement peu éclairé</p>
+            </div>
+            <label class="toggle-switch" aria-hidden="true">
+                <input type="checkbox" id="darkModeToggle" aria-label="Activer le mode sombre">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <h2><i class="fas fa-robot"></i> Configuration des modèles IA</h2>
+    <p class="section-desc">
+        Configurez les chemins vers vos modèles TensorFlow/Keras ou PyTorch
+        sans modifier le code backend.
+    </p>
+
+    <form method="post" action="{% url 'save_settings' %}" enctype="multipart/form-data" class="settings-form">
+        {% csrf_token %}
+
+        <div class="settings-group">
+            <h3><i class="fas fa-search"></i> Modèle de détection (ResNet50 binaire)</h3>
+            <label for="model_detection">Chemin du modèle</label>
+            <input type="text" id="model_detection" name="model_detection" class="form-input"
+                   value="{{ models.detection.path }}" placeholder="models_weights/detection_model.h5">
+            <label for="upload_detection">Ou téléverser un fichier</label>
+            <input type="file" id="upload_detection" name="upload_detection"
+                   accept=".h5,.keras,.pb">
+            <span class="status-badge {% if models.detection.exists %}status-ok{% else %}status-missing{% endif %}">
+                {% if models.detection.exists %}
+                    <i class="fas fa-check"></i> Modèle trouvé
+                {% else %}
+                    <i class="fas fa-exclamation-triangle"></i> Modèle absent — mode démo actif
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="settings-group">
+            <h3><i class="fas fa-tags"></i> Modèle de classification (Swin Transformer Small — PyTorch)</h3>
+            <label for="model_classification">Chemin du modèle</label>
+            <input type="text" id="model_classification" name="model_classification" class="form-input"
+                   value="{{ models.classification.path }}" placeholder="models_weights/swin_small_best_weights.pth">
+            <label for="upload_classification">Upload fichier .pth</label>
+            <input type="file" id="upload_classification" name="upload_classification"
+                   accept=".pth,.pt">
+            <span class="status-badge {% if models.classification.exists %}status-ok{% else %}status-missing{% endif %}">
+                {% if models.classification.exists %}
+                    <i class="fas fa-check"></i> Modèle trouvé
+                {% else %}
+                    <i class="fas fa-exclamation-triangle"></i> Modèle absent — mode démo actif
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="settings-group">
+            <h3><i class="fas fa-draw-polygon"></i> Modèle de segmentation (U-Net 2D)</h3>
+            <label for="model_segmentation">Chemin du modèle</label>
+            <input type="text" id="model_segmentation" name="model_segmentation" class="form-input"
+                   value="{{ models.segmentation.path }}" placeholder="models_weights/segmentation_model.pt">
+            <label for="upload_segmentation">Ou téléverser un fichier</label>
+            <input type="file" id="upload_segmentation" name="upload_segmentation"
+                   accept=".pt,.pth,.ckpt">
+            <span class="status-badge {% if models.segmentation.exists %}status-ok{% else %}status-missing{% endif %}">
+                {% if models.segmentation.exists %}
+                    <i class="fas fa-check"></i> Modèle trouvé
+                {% else %}
+                    <i class="fas fa-exclamation-triangle"></i> Modèle absent — mode démo actif
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="settings-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="demo_mode" {% if demo_mode %}checked{% endif %}>
+                Activer le mode démo (prédictions simulées si modèle absent)
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Enregistrer la configuration
+        </button>
+    </form>
+</section>
+{% endblock %}

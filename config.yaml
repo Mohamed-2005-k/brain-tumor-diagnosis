@@ -1,0 +1,5 @@
+demo_mode: false
+models:
+  classification: models_weights/swin_small_best_weights.pth
+  detection: models_weights/final_model2.keras
+  segmentation: models_weights/best_unet_model.pth

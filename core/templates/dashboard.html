@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord — Brain Tumor Diagnosis{% endblock %}
+
+{% block content %}
+<section class="dashboard-header">
+    <h2><i class="fas fa-th-large"></i> Tableau de bord</h2>
+    <p class="section-desc">Téléversez une image IRM pour lancer une analyse. Les résultats sont temporaires (pas de base de données).</p>
+</section>
+
+<section class="card upload-section">
+    <h2><i class="fas fa-upload"></i> Nouvelle analyse IRM</h2>
+    <div class="upload-zone" id="uploadZone">
+        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+        <p>Glissez-déposez une image IRM ou cliquez pour sélectionner</p>
+        <p class="upload-hint">Formats acceptés : PNG, JPG, TIF</p>
+        <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.tif,.tiff" hidden>
+        <button type="button" class="btn btn-primary" id="selectBtn">
+            <i class="fas fa-folder-open"></i> Sélectionner l'image patient
+        </button>
+    </div>
+
+    <div class="file-info hidden" id="fileInfo">
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="info-label">Fichier</span>
+                <span class="info-value" id="fileName">—</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Taille</span>
+                <span class="info-value" id="fileSize">—</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Format</span>
+                <span class="info-value" id="fileFormat">—</span>
+            </div>
+        </div>
+        <button type="button" class="btn btn-success btn-lg" id="startBtn" disabled>
+            <i class="fas fa-play"></i> Démarrer l'analyse
+        </button>
+    </div>
+</section>
+
+<section class="card progress-section hidden" id="progressSection">
+    <h2><i class="fas fa-tasks"></i> Progression de l'analyse</h2>
+
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+    </div>
+    <p class="progress-message" id="progressMessage">En attente...</p>
+
+    <div class="timeline">
+        <div class="timeline-step" data-step="0">
+            <div class="step-icon"><i class="fas fa-upload"></i></div>
+            <span>Téléversement</span>
+        </div>
+        <div class="timeline-step" data-step="1">
+            <div class="step-icon"><i class="fas fa-search"></i></div>
+            <span>Détection</span>
+        </div>
+        <div class="timeline-step" data-step="2">
+            <div class="step-icon"><i class="fas fa-tags"></i></div>
+            <span>Classification</span>
+        </div>
+        <div class="timeline-step" data-step="3">
+            <div class="step-icon"><i class="fas fa-draw-polygon"></i></div>
+            <span>Segmentation</span>
+        </div>
+        <div class="timeline-step" data-step="4">
+            <div class="step-icon"><i class="fas fa-check-circle"></i></div>
+            <span>Terminé</span>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/main.js"></script>
+{% endblock %}

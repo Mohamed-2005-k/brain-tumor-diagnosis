@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block title %}Résultats — Brain Tumor Diagnosis{% endblock %}
+
+{% block content %}
+    {% if loading %}
+    <section class="card">
+        <div class="loading-state">
+            <i class="fas fa-spinner fa-spin"></i>
+            <h2>Analyse en cours...</h2>
+            <p>Veuillez patienter pendant le traitement de l'IRM.</p>
+        </div>
+    </section>
+    <script>
+        const patientId = "{{ patient_id }}";
+        const pollInterval = setInterval(async () => {
+            const resp = await fetch(`/api/progress/${patientId}/`);
+            const data = await resp.json();
+            if (data.done) {
+                clearInterval(pollInterval);
+                window.location.reload();
+            }
+            if (data.error) {
+                clearInterval(pollInterval);
+                document.querySelector('.loading-state').innerHTML =
+                    `<i class="fas fa-exclamation-circle"></i><h2>Erreur</h2><p>${data.error}</p>
+                     <a href="{% url 'dashboard' %}" class="btn btn-primary">Retour au tableau de bord</a>`;
+            }
+        }, 1500);
+    </script>
+
+    {% elif error %}
+    <section class="card error-card">
+        <h2><i class="fas fa-exclamation-circle"></i> Erreur d'analyse</h2>
+        <p>{{ error }}</p>
+        <a href="{% url 'dashboard' %}" class="btn btn-primary"><i class="fas fa-arrow-left"></i> Retour au tableau de bord</a>
+    </section>
+
+    {% else %}
+    <section class="card diagnosis-summary">
+        <div class="summary-header">
+            <h2><i class="fas fa-file-medical"></i> Résultats de l'analyse</h2>
+            <a href="{% url 'download_pdf' patient_id %}" class="btn btn-primary">
+                <i class="fas fa-file-pdf"></i> Télécharger le rapport PDF
+            </a>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="info-label">ID Patient</span>
+                <span class="info-value">{{ results.patient_id }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Fichier</span>
+                <span class="info-value">{{ results.filename }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Diagnostic final</span>
+                <span class="info-value diagnosis-badge {% if results.detection.is_tumor %}tumor{% else %}healthy{% endif %}">
+                    {{ results.final_diagnosis }}
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3><i class="fas fa-search"></i> Détection</h3>
+        <div class="result-grid">
+            <div class="result-metric">
+                <span class="metric-label">Résultat</span>
+                <span class="metric-value">{{ results.detection.label }}</span>
+            </div>
+            <div class="result-metric">
+                <span class="metric-label">Confiance</span>
+                <span class="metric-value">{{ results.detection.confidence }}%</span>
+            </div>
+            {% if results.detection.demo_mode %}
+            <span class="demo-badge"><i class="fas fa-flask"></i> Mode démo</span>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if results.classification %}
+    <section class="card">
+        <h3><i class="fas fa-tags"></i> Classification</h3>
+        <div class="result-grid">
+            <div class="result-metric">
+                <span class="metric-label">Classe prédite</span>
+                <span class="metric-value">{{ results.classification.predicted_class_fr }}</span>
+            </div>
+            <div class="result-metric">
+                <span class="metric-label">Confiance</span>
+                <span class="metric-value">{{ results.classification.confidence }}%</span>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h4>Probabilités par classe</h4>
+            {% for cls, prob in results.classification.probabilities.items %}
+            <div class="bar-row">
+                <span class="bar-label">{{ cls }}</span>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width: {{ prob|unlocalize }}%"></div>
+                </div>
+                <span class="bar-value">{{ prob }}%</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="card viewer-section">
+        <h3><i class="fas fa-images"></i> Visualisation des images</h3>
+
+        <div class="tab-selector" id="tabSelector">
+            <button class="tab-btn active" data-tab="original">IRM originale</button>
+            <button class="tab-btn" data-tab="detection_preprocessed">Prétraitée — Détection</button>
+            {% if results.classification %}
+            <button class="tab-btn" data-tab="classification_preprocessed">Prétraitée — Classification</button>
+            <button class="tab-btn" data-tab="segmentation_preprocessed">Prétraitée — Segmentation</button>
+            <button class="tab-btn" data-tab="mask">Masque seul</button>
+            <button class="tab-btn" data-tab="overlay">Superposition</button>
+            {% endif %}
+        </div>
+
+        <div class="viewer-tools">
+            <button class="tool-btn" id="zoomIn" title="Zoom avant"><i class="fas fa-search-plus"></i></button>
+            <button class="tool-btn" id="zoomOut" title="Zoom arrière"><i class="fas fa-search-minus"></i></button>
+            <button class="tool-btn" id="resetView" title="Réinitialiser"><i class="fas fa-undo"></i></button>
+            <label class="opacity-control" id="opacityControl" style="display:none;">
+                Opacité masque :
+                <input type="range" id="opacitySlider" min="0" max="100" value="45">
+                <span id="opacityValue">45%</span>
+            </label>
+        </div>
+
+        <div class="viewer-container" id="viewerContainer">
+            <div class="viewer-inner" id="viewerInner">
+                <img id="viewerImage" src="{{ results.images.original }}" alt="IRM" draggable="false">
+                <img id="overlayMask" class="overlay-mask hidden" src="" alt="Masque" draggable="false">
+            </div>
+        </div>
+    </section>
+
+    <div class="action-bar">
+        <a href="{% url 'dashboard' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Nouvelle analyse</a>
+    </div>
+
+    <script>
+        window.resultImages = {{ images_json|safe }};
+    </script>
+    <script src="/static/js/viewer.js"></script>
+    {% endif %}
+{% endblock %}
